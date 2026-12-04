@@ -50,7 +50,7 @@ You need **Python 3.10 or newer** and an internet connection.
 
 ```bash
 # 1. Get the code
-git clone https://github.com/<your-username>/METAR-Reader.git
+git clone https://github.com/jum4nj1m/METAR-Reader.git
 cd METAR-Reader
 
 # 2. Create and activate a virtual environment
