@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if report %}{{ report.code }} weather · {% endif %}METAR Reader</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>METAR Reader</h1>
+      <p class="tagline">Airport weather reports, in plain English.</p>
+    </header>
+
+    <form method="get" action="{{ url_for('index') }}" class="search">
+      <label for="airport" class="visually-hidden">Airport code</label>
+      <input id="airport" name="airport" value="{{ airport }}" placeholder="Airport code, e.g. KHIO or JFK"
+             maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus>
+      <button type="submit">Get weather</button>
+    </form>
+
+    {% if error %}
+      <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if report %}
+      <article class="report">
+        <div class="station">
+          <span class="code">{{ report.code }}</span>
+          {% if report.name %}<span class="name">{{ report.name }}</span>{% endif %}
+        </div>
+
+        <p class="summary">{{ report.summary }}</p>
+
+        {% if report.observed %}
+          <p class="observed">
+            Observed {{ report.observed_ago }}
+            (<time data-epoch="{{ report.obs_time }}">{{ report.observed }}</time>){% if report.automated %} by an automated station{% endif %}.
+          </p>
+        {% endif %}
+
+        <dl class="details">
+          {% for label, value in report.details %}
+            <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+          {% if report.flight_category_text %}
+            <div><dt>For pilots</dt>
+              <dd><span class="cat cat-{{ report.flight_category | lower }}">{{ report.flight_category }}</span>
+                {{ report.flight_category_text }}</dd></div>
+          {% endif %}
+        </dl>
+
+        <details class="raw">
+          <summary>Show the original METAR</summary>
+          <code>{{ report.raw }}</code>
+          {% if report.unparsed %}
+            <p class="unparsed">Not decoded: {{ report.unparsed | join(' ') }}</p>
+          {% endif %}
+        </details>
+      </article>
+    {% elif not error %}
+      <p class="hint">Try <a href="?airport=KHIO">KHIO</a>, <a href="?airport=KJFK">KJFK</a>,
+        <a href="?airport=EGLL">EGLL</a> or <a href="?airport=KDEN">KDEN</a>.</p>
+    {% endif %}
+
+    <footer>Data from <a href="https://aviationweather.gov/">aviationweather.gov</a>. Not for flight planning.</footer>
+  </main>
+  <script>
+    // Show the observation time in the visitor's own time zone too.
+    for (const el of document.querySelectorAll("time[data-epoch]")) {
+      const d = new Date(Number(el.dataset.epoch) * 1000);
+      el.title = el.textContent;
+      el.textContent = d.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    }
+  </script>
+</body>
+</html>
