@@ -90,8 +90,11 @@ def test_fractional_and_less_than_visibility():
     ("group", "text"),
     [
         ("-SHRA", "light rain showers"),
-        ("+TSRA", "thunderstorm with heavy rain"),
-        ("TS", "thunderstorm"),
+        ("+TSRA", "a thunderstorm and heavy rain"),
+        ("-TSRA", "a thunderstorm and light rain"),
+        ("VCTS", "a thunderstorm nearby"),
+        ("+TS", "a heavy thunderstorm"),
+        ("TS", "a thunderstorm"),
         ("VCSH", "showers nearby"),
         ("FZRA", "freezing rain"),
         ("BCFG", "patches of fog"),
@@ -113,7 +116,7 @@ def test_not_weather_groups():
 def test_cumulonimbus_layer():
     m = decode("KMIA 041853Z 09010KT 6SM TSRA SCT025CB BKN040 27/24 A2998")
     assert "thunderstorm clouds (cumulonimbus)" in m.sky_text()
-    assert m.weather == ["thunderstorm with rain"]
+    assert m.weather == ["a thunderstorm and rain"]
 
 
 def test_heat_index():

@@ -378,11 +378,12 @@ def describe_weather(token: str) -> str | None:
     level = INTENSITY.get(intensity or "", "")
 
     if desc == "TS":
-        text = "thunderstorm"
+        # "a thunderstorm and heavy rain" reads well on its own and after "Cloudy with ...".
+        text = "a thunderstorm"
         if names:
-            text += " with " + (f"{level} {names}" if level else names)
+            text += " and " + (f"{level} {names}" if level else names)
         elif level:
-            text = f"{level} {text}"
+            text = f"a {level} thunderstorm"
     elif desc == "SH":
         text = f"{names} showers" if names else "showers"
         if level:
